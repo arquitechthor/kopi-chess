@@ -61,7 +61,7 @@ class HomePageTest {
     @Test
     void sharesTheMenuAndFooterOfTheFamilysSites() {
         // Design §11.6: "Home" first and "Arquitechthor" last in the menu, and
-        // the closing line Kopi Tools · AWS Trainer · Tech Trainer · Kopi Chess · Prompt Quest · Arquitechthor in the footer.
+        // the closing line Kopi Tools · AWS Trainer · Tech Trainer · AI Trainer · English Trainer · Italian Trainer · Kopi Chess · Prompt Quest · Arquitechthor in the footer.
         assertThat(mvc.get().uri("/?lang=es"))
                 .hasStatusOk()
                 .bodyText()
@@ -71,6 +71,9 @@ class HomePageTest {
                         + "<a href=\"https://kopitools.link\">Kopi Tools</a>\\s*"
                         + "<a href=\"https://arquitechthor.github.io/aws-trainer/\">AWS Trainer</a>\\s*"
                         + "<a href=\"https://arquitechthor.github.io/tech-trainer/\">Tech Trainer</a>\\s*"
+                        + "<a href=\"https://arquitechthor.github.io/ai-trainer/\">AI Trainer</a>\\s*"
+                        + "<a href=\"https://arquitechthor.github.io/english-trainer/\">English Trainer</a>\\s*"
+                        + "<a href=\"https://arquitechthor.github.io/italian-trainer/\">Italian Trainer</a>\\s*"
                         + "<a href=\"https://arquitechthor.github.io/#kopi-chess\">Kopi Chess</a>\\s*"
                         + "<a href=\"https://arquitechthor.github.io/#prompt-quest\">Prompt Quest</a>\\s*"
                         + "<a href=\"https://arquitechthor.github.io/\">Arquitechthor</a>")
