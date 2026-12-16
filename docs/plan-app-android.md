@@ -41,7 +41,7 @@
  Móvil (app)                AWS (relé Kopi)                 PC (Kopi Chess, «modo servidor»)
 ┌────────────────┐  wss   ┌──────────────────────┐  wss    ┌──────────────────────────────────┐
 │ Chessground    │ ─────► │ kopi-chess-ws         │ ─────►  │ kopi-adapter-remote               │
-│ + Amplify (SRP)│ ◄───── │ role=device ↔ server  │ ◄─────  │ → casos de uso → bots, BD         │
+│ + Amplify      │ ◄───── │ role=device ↔ server  │ ◄─────  │ → casos de uso → bots, BD         │
 └────────────────┘        │ misma cuenta, sin     │         └──────────────────────────────────┘
                           │ guardar nada (§10)    │
                           └──────────────────────┘
@@ -95,8 +95,9 @@ Un adaptador de entrada nuevo, con su módulo Maven:
 - **En este repositorio,** en `android-app/` junto a `backend/`, porque
   depende del protocolo y de los casos de uso de Kopi Chess.
 - **Tecnología** (D1): Capacitor + Vite + TypeScript, sin React, con
-  Chessground (el mismo tablero que la web) y Amplify Auth (SRP con
-  `kopi-chess-mobile-client`, como `kopi-tools-app`).
+  Chessground (el mismo tablero que la web) y Amplify Auth con
+  `kopi-chess-mobile-client` (desde el 2026-12-16, el login unificado de Kopi en
+  `login.kopitools.link`, como todas las apps Kopi; antes, SRP).
 - **Identificador** (D4): `com.arquitechthor.kopichess`, nombre «Kopi
   Chess». **Licencia** (D8): GPL-3.0-or-later; gratis y sin anuncios.
 - **Pantallas:**
@@ -153,8 +154,8 @@ Un adaptador de entrada nuevo, con su módulo Maven:
 
 - [x] `android-app/` con Capacitor, Vite y Chessground; CI
       (`android-app.yml`: pruebas, compilación web y APK de depuración).
-- [x] Entrar con la cuenta Kopi (Amplify, SRP; registro y recuperación, en
-      Kopi Tools).
+- [x] Entrar con la cuenta Kopi (Amplify; desde el 2026-12-16 en el login
+      unificado `login.kopitools.link`, con registro y recuperación allí mismo).
 - [x] Presencia, elegir PC, elegir bot, jugar, retomar, abandonar
       (`src/remote/` con pruebas de un relé falso; `src/screens.ts`).
 - [ ] Prueba real: una partida completa desde el móvil por 4G.

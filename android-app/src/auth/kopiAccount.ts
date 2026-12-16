@@ -1,45 +1,57 @@
-// The Kopi account for the app: Amplify Auth with SRP against the shared Kopi
-// user pool, with the app's own client (docs/protocolo-rele.md §8). Public
-// values: a client with no secret, like the other Kopi apps.
+// The Kopi account for the app: the unified Kopi login (login.kopitools.link, Cognito's managed login with
+// the Kopi branding) with the app's own client (docs/protocolo-rele.md §8). The Capacitor WebView opens it
+// inside the app (server.allowNavigation in capacitor.config.ts) and Cognito sends it back to the app's own
+// origin (https://localhost/), where Amplify swaps the code for the tokens (PKCE). Sign-up, e-mail
+// verification and password recovery happen on that page too. Public values: a client with no secret.
 
 import { Amplify } from 'aws-amplify';
-import { fetchAuthSession, signIn, signOut, type SignInOutput } from 'aws-amplify/auth';
+import { fetchAuthSession, signInWithRedirect, signOut } from 'aws-amplify/auth';
+import 'aws-amplify/auth/enable-oauth-listener';
+import { Hub } from 'aws-amplify/utils';
 
 export const KOPI_COGNITO = {
   userPoolId: 'eu-south-2_Yunp5ZGUR',
   userPoolClientId: '6kgqvf70nuvmfc89obppl2t398', // kopi-chess-mobile-client
 } as const;
 
-/** What a sign-in attempt ended in, as the login screen shows it. */
-export type SignInResult =
-  | { kind: 'signedIn' }
-  | { kind: 'finishOnWeb' } // the account needs a step the app does not do (confirm, new password...)
-  | { kind: 'failed'; reason: SignInFailure };
+export const KOPI_LOGIN_DOMAIN = 'login.kopitools.link';
 
-export type SignInFailure = 'wrongCredentials' | 'notConfirmed' | 'tooManyAttempts' | 'network' | 'unknown';
+/** What a sign-in attempt ended in, as the login screen shows it (success leaves the page). */
+export type SignInResult = { kind: 'redirecting' } | { kind: 'failed'; reason: SignInFailure };
+
+export type SignInFailure = 'network' | 'unknown';
 
 /** The port the screens use; the Amplify one below, a fake in the tests. */
 export interface KopiAccount {
-  signIn(email: string, password: string): Promise<SignInResult>;
+  /** Opens the unified Kopi login; the app comes back signed in. */
+  signIn(): Promise<SignInResult>;
   signOut(): Promise<void>;
+  /** Resolves once a return from the Kopi login (if any) has been completed. */
+  ready(): Promise<void>;
   /** The signed-in user's e-mail, or null when nobody is signed in. */
   currentEmail(): Promise<string | null>;
   /** A valid access token (refreshed if needed), for the relay; null when signed out. */
   accessToken(): Promise<string | null>;
 }
 
-/** Only DONE means signed in; any other next step is completed on the Kopi web. */
-export function resultOf(output: Pick<SignInOutput, 'isSignedIn'>): SignInResult {
-  return output.isSignedIn ? { kind: 'signedIn' } : { kind: 'finishOnWeb' };
+/** The OAuth settings for an app served at `origin` (https://localhost on Android). */
+export function oauthFor(origin: string) {
+  return {
+    domain: KOPI_LOGIN_DOMAIN,
+    scopes: ['openid', 'email'],
+    redirectSignIn: [`${origin}/`],
+    redirectSignOut: [`${origin}/`],
+    responseType: 'code' as const,
+  };
+}
+
+/** Whether the page was opened by the Kopi login coming back with a code (or an error). */
+export function isLoginReturn(search: string): boolean {
+  const q = new URLSearchParams(search);
+  return q.has('code') || q.has('error');
 }
 
 const FAILURES: Record<string, SignInFailure> = {
-  NotAuthorizedException: 'wrongCredentials',
-  UserNotFoundException: 'wrongCredentials',
-  UserNotConfirmedException: 'notConfirmed',
-  LimitExceededException: 'tooManyAttempts',
-  TooManyRequestsException: 'tooManyAttempts',
-  TooManyFailedAttemptsException: 'tooManyAttempts',
   NetworkError: 'network',
 };
 
@@ -49,22 +61,38 @@ export function failureOf(error: unknown): SignInFailure {
 }
 
 export function configureKopiAccount(): void {
-  Amplify.configure({ Auth: { Cognito: KOPI_COGNITO } });
+  Amplify.configure({ Auth: { Cognito: { ...KOPI_COGNITO, loginWith: { oauth: oauthFor(window.location.origin) } } } });
 }
 
 export const amplifyKopiAccount: KopiAccount = {
-  async signIn(email, password) {
+  async signIn() {
     try {
-      // Amplify refuses a sign-in while someone is already signed in.
-      await signOut();
-      return resultOf(await signIn({ username: email.trim(), password }));
+      await signInWithRedirect({ options: { lang: navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en' } });
+      return { kind: 'redirecting' };
     } catch (error) {
       return { kind: 'failed', reason: failureOf(error) };
     }
   },
 
   async signOut() {
+    // Also ends the session on the Kopi login page; it comes back to the app's origin.
     await signOut();
+  },
+
+  ready() {
+    if (!isLoginReturn(window.location.search)) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      const done = () => {
+        stop();
+        clearTimeout(timer);
+        history.replaceState(null, '', '/');
+        resolve();
+      };
+      const stop = Hub.listen('auth', ({ payload }) => {
+        if (payload.event === 'signInWithRedirect' || payload.event === 'signInWithRedirect_failure') done();
+      });
+      const timer = setTimeout(done, 20_000);
+    });
   },
 
   async currentEmail() {

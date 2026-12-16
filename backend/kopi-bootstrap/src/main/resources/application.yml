@@ -31,7 +31,8 @@ kopi:
   # are. It follows the port the browser uses: KOPI_PUBLIC_PORT when that differs from the
   # one Kopi Chess listens on (Compose sets it to KOPI_PORT), or else server.port.
   online:
-    login-domain: ${KOPI_ONLINE_LOGIN_DOMAIN:https://eu-south-2yunp5zgur.auth.eu-south-2.amazoncognito.com}
+    # The unified Kopi login (Cognito managed login with the Kopi branding, shared by every Kopi app).
+    login-domain: ${KOPI_ONLINE_LOGIN_DOMAIN:https://login.kopitools.link}
     client-id: ${KOPI_ONLINE_CLIENT_ID:6fonqj1j1fnaa4ujgk2nf887nv}
     api: ${KOPI_ONLINE_API:https://api.kopitools.link}
     web-socket: ${KOPI_ONLINE_WEB_SOCKET:wss://01q3xfi4m6.execute-api.eu-south-2.amazonaws.com/prod}
