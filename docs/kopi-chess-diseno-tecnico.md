@@ -1105,8 +1105,8 @@ Kopi Chess se ve como parte de la misma familia que las otras webs del
 autor:
 [arquitechthor.github.io](https://arquitechthor.github.io/),
 [Kopi Tools](https://kopitools.link) (`kopi-web`) y
-[Apuntes AWS](https://arquitechthor.github.io/aws-cert-study/)
-(`aws-cert-study`).
+[AWS Trainer](https://arquitechthor.github.io/aws-trainer/)
+(`aws-trainer`).
 
 - **Paleta y *tokens*:** los mismos *custom properties* de CSS que esas
   webs: fondo azul casi negro (`--bg: #070a14`), superficies `--surface` /
@@ -1129,7 +1129,7 @@ autor:
   botón ☰ en móvil con `static/js/nav.js`, la misma lógica que en las otras
   webs. Kopi Chess añade al final el selector de idioma (`EN · ES`).
 - **Pie:** © y licencia, enlace al código y, al final, la línea común
-  `.footer-sitios`: **Kopi Tools · Apuntes AWS · Tech Spider · Kopi Chess · Prompt Quest · Arquitechthor**, con
+  `.footer-sitios`: **Kopi Tools · AWS Trainer · Tech Trainer · Kopi Chess · Prompt Quest · Arquitechthor**, con
   los mismos enlaces. Como Kopi Chess se ejecuta en local y no tiene URL
   pública, su enlace lleva a su sección en la página «Arquitechthor»
   (`https://arquitechthor.github.io/#kopi-chess`).
