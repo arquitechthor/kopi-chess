@@ -1,5 +1,5 @@
 /**
- * Mobile menu toggle: the same logic as in kopi-web, aws-cert-study and
+ * Mobile menu toggle: the same logic as in kopi-web, aws-trainer and
  * arquitechthor.github.io. It toggles .nav-links-open (the drop-down panel is
  * styled in kopi.css) and keeps aria-expanded in sync for screen readers.
  * No chess logic here (design §11.3).

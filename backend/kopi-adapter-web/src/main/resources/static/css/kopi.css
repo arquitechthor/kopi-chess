@@ -2,7 +2,7 @@
    Kopi Chess — web UI styles.
 
    Same palette, tokens and base components as the other sites of
-   the family (arquitechthor.github.io, kopi-web, aws-cert-study):
+   the family (arquitechthor.github.io, kopi-web, aws-trainer):
    cyan, violet and magenta, taken from the Kopi mascot, on an
    almost black blue. The tokens are copied, not shared, as in the
    other sites: keep them in sync by hand (design §11.6).
@@ -535,7 +535,7 @@ footer .container { display: flex; align-items: center; justify-content: space-b
 .footer-brand .nav-logo { width: 24px; height: 24px; border-radius: 6px; }
 .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
 .footer-links a { font-size: 13.5px; color: var(--text-muted); }
-/* Closing line with the family's sites (same in kopi-web, aws-cert-study and arquitechthor.github.io) */
+/* Closing line with the family's sites (same in kopi-web, aws-trainer and arquitechthor.github.io) */
 .footer-sitios {
   flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
   margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13.5px;
