@@ -1,22 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { failureOf, resultOf } from './kopiAccount';
+import { failureOf, isLoginReturn, oauthFor } from './kopiAccount';
 
-describe('resultOf', () => {
-  it('is signed in only when Amplify says so', () => {
-    expect(resultOf({ isSignedIn: true })).toEqual({ kind: 'signedIn' });
+describe('oauthFor', () => {
+  it('uses the unified Kopi login and comes back to the app itself', () => {
+    expect(oauthFor('https://localhost')).toEqual({
+      domain: 'login.kopitools.link',
+      scopes: ['openid', 'email'],
+      redirectSignIn: ['https://localhost/'],
+      redirectSignOut: ['https://localhost/'],
+      responseType: 'code',
+    });
+  });
+});
+
+describe('isLoginReturn', () => {
+  it('spots the Kopi login coming back', () => {
+    expect(isLoginReturn('?code=abc&state=x')).toBe(true);
+    expect(isLoginReturn('?error=access_denied')).toBe(true);
   });
 
-  it('sends any other next step to the Kopi web', () => {
-    expect(resultOf({ isSignedIn: false })).toEqual({ kind: 'finishOnWeb' });
+  it('is false for a normal start', () => {
+    expect(isLoginReturn('')).toBe(false);
+    expect(isLoginReturn('?lang=es')).toBe(false);
   });
 });
 
 describe('failureOf', () => {
-  it('maps the Cognito errors the login screen explains', () => {
-    expect(failureOf({ name: 'NotAuthorizedException' })).toBe('wrongCredentials');
-    expect(failureOf({ name: 'UserNotFoundException' })).toBe('wrongCredentials');
-    expect(failureOf({ name: 'UserNotConfirmedException' })).toBe('notConfirmed');
-    expect(failureOf({ name: 'TooManyRequestsException' })).toBe('tooManyAttempts');
+  it('maps a network error', () => {
     expect(failureOf({ name: 'NetworkError' })).toBe('network');
   });
 

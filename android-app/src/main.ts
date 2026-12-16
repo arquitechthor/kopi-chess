@@ -96,8 +96,9 @@ async function start(): Promise<void> {
     history.replaceState({ name: 'home' } satisfies Route, '');
     show({ name: 'home' });
   } else {
-    showLogin(app, account, t, () => void start());
+    showLogin(app, account, t);
   }
 }
 
-void start();
+// Coming back from the Kopi login, wait for Amplify to finish signing in before deciding what to show.
+void account.ready().then(start);

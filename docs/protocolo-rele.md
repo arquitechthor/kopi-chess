@@ -31,7 +31,7 @@ pruebas.
   |---|---|
   | Client ID | `6fonqj1j1fnaa4ujgk2nf887nv` |
   | *Issuer* (OIDC) | `https://cognito-idp.eu-south-2.amazonaws.com/eu-south-2_Yunp5ZGUR` |
-  | Dominio de login | `https://eu-south-2yunp5zgur.auth.eu-south-2.amazoncognito.com` |
+  | Dominio de login | `https://login.kopitools.link` (login unificado de Kopi, desde el 2026-12-16; el antiguo `https://eu-south-2yunp5zgur.auth.eu-south-2.amazoncognito.com` sigue activo) |
   | URL de vuelta | `http://localhost:6970/login/oauth2/code/kopi` (el puerto por defecto desde la 1.2) y `http://localhost:8080/login/oauth2/code/kopi` (la 1.1 y anteriores) |
   | *Scopes* | `openid email` |
   | API HTTP | `https://api.kopitools.link` |
@@ -257,13 +257,18 @@ Todas responden `200` con la partida.
 
 La app Android de Kopi Chess (fase F del
 [plan de jugador contra jugador](plan-jugador-contra-jugador.md), §11) usa
-su propio cliente de Cognito. Inicia sesión con SRP desde Amplify, como las
-demás apps Kopi, sin página de login ni URL de vuelta.
+su propio cliente de Cognito. Desde el 2026-12-16 inicia sesión en el **login
+unificado de Kopi** (`https://login.kopitools.link`, el login gestionado de
+Cognito con la marca de Kopi, igual que todas las apps y webs de Kopi): la
+WebView de Capacitor lo abre dentro de la app y Cognito vuelve a
+`https://localhost/`, donde Amplify cambia el código por los *tokens* (PKCE).
+El registro, la verificación del correo y la contraseña olvidada se hacen en
+esa misma página.
 
 | Qué | Valor |
 |---|---|
 | Client ID (`kopi-chess-mobile-client`) | `6kgqvf70nuvmfc89obppl2t398` |
-| Flujos | `ALLOW_USER_SRP_AUTH`, `ALLOW_REFRESH_TOKEN_AUTH` (sin secreto, sin OAuth) |
+| Flujos | OAuth `code` con PKCE (`openid`, `email`), URL de vuelta y de salida `https://localhost/`; `ALLOW_USER_SRP_AUTH` sigue activo solo para las versiones anteriores de la app, y `ALLOW_REFRESH_TOKEN_AUTH`. Sin secreto |
 | User Pool | `eu-south-2_Yunp5ZGUR` (región `eu-south-2`) |
 | *Tokens* | acceso 1 hora, *refresh* 30 días |
 

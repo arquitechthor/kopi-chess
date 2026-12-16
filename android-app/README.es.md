@@ -8,7 +8,7 @@ través del relé de Kopi. La app no sabe de ajedrez: el PC (Kopi Chess en
 [`docs/plan-app-android.md`](../docs/plan-app-android.md).
 
 Capacitor + Vite + TypeScript, con Chessground (el mismo tablero que la web).
-En desarrollo (fase F3): la entrada con la cuenta Kopi (Amplify, SRP), los PCs
+En desarrollo (fase F3): la entrada con la cuenta Kopi (el login unificado, login.kopitools.link), los PCs
 en modo servidor, retomar una partida o empezar otra contra un bot, jugar y
 abandonar. Falta la prueba real de una partida completa por 4G.
 

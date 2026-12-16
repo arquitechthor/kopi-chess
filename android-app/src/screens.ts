@@ -9,12 +9,11 @@ import { BOT_PROFILES, isLost, type Bot, type BotProfile, type Game } from './re
 import type { ConnectionState, RelayClient } from './remote/relayClient';
 import { RemotePc, type HumanColor } from './remote/remotePc';
 
-/** Sign-up and password recovery happen on the Kopi web, not in the app (plan §5). */
-export const KOPI_WEB = 'https://app.kopitools.link';
-
-export function showLogin(app: HTMLElement, account: KopiAccount, t: T, onSignedIn: () => void): void {
-  const email = el('input', { type: 'email', name: 'email', autocomplete: 'username', required: true });
-  const password = el('input', { type: 'password', name: 'password', autocomplete: 'current-password', required: true });
+/**
+ * Signed out: one button to the unified Kopi login (login.kopitools.link), where sign-up, e-mail
+ * verification and password recovery also happen. The app comes back signed in (see main.ts).
+ */
+export function showLogin(app: HTMLElement, account: KopiAccount, t: T): void {
   const submit = el('button', { type: 'submit', className: 'primary' }, t('login.submit'));
   const message = el('p', { className: 'message', role: 'alert' });
 
@@ -22,11 +21,9 @@ export function showLogin(app: HTMLElement, account: KopiAccount, t: T, onSigned
     'form',
     { className: 'login' },
     el('p', {}, t('login.intro')),
-    el('label', {}, t('login.email'), email),
-    el('label', {}, t('login.password'), password),
     message,
     submit,
-    el('a', { href: KOPI_WEB, target: '_blank', rel: 'noopener' }, t('login.noAccount')),
+    el('p', { className: 'hint' }, t('login.hint')),
   );
 
   form.addEventListener('submit', async (event) => {
@@ -34,20 +31,16 @@ export function showLogin(app: HTMLElement, account: KopiAccount, t: T, onSigned
     submit.disabled = true;
     submit.textContent = t('login.busy');
     message.textContent = '';
-    const result = await account.signIn(email.value, password.value);
-    submit.disabled = false;
-    submit.textContent = t('login.submit');
-    if (result.kind === 'signedIn') {
-      onSignedIn();
-    } else if (result.kind === 'finishOnWeb') {
-      message.textContent = t('login.finishOnWeb');
-    } else {
+    const result = await account.signIn();
+    if (result.kind === 'failed') {
+      submit.disabled = false;
+      submit.textContent = t('login.submit');
       message.textContent = t(`login.error.${result.reason}`);
     }
   });
 
   app.replaceChildren(header(t), form);
-  email.focus();
+  submit.focus();
 }
 
 // ---------------------------------------------------------------------------
