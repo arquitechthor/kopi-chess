@@ -29,8 +29,13 @@
  * list. Meanwhile the real panel (#game-live) is hidden, but kept up to
  * date (an online friend may move); "End simulation" shows it again and
  * puts the board back where the game stands.
+ *
+ * Against a bot, when a move ends the game on screen (#board-state goes
+ * from in progress to finished and says data-result), game-end.js plays
+ * its animation over the board: a win, a draw or a loss.
  */
 import { Chessground } from '../vendor/chessground-9.2.1/chessground.min.js';
+import { playGameEnd } from './game-end.js';
 
 const element = document.getElementById('board');
 
@@ -134,6 +139,10 @@ if (element) {
     },
   });
 
+  // Whether the game was already over the last time the panel came: the
+  // animation is for the moment it ends, not for opening a finished game.
+  let wasFinished = state().finished === 'true';
+
   const undoButton = document.querySelector('[data-undo]');
   const redoButton = document.querySelector('[data-redo]');
   const simulationToggle = document.getElementById('simulation-toggle');
@@ -149,6 +158,13 @@ if (element) {
     if (redoButton) redoButton.disabled = simulation !== null || state().canRedo !== 'true';
     if (simulation) document.getElementById('game-live').hidden = true;
     if (simulationToggle) simulationToggle.hidden = !simulation && state().finished === 'true';
+    const finished = state().finished === 'true';
+    if (finished && !wasFinished && state().result) {
+      // After the last move has slid into place (animation.duration above).
+      const { result, orientation } = state();
+      setTimeout(() => playGameEnd(element, result, orientation), 600);
+    }
+    wasFinished = finished;
   }
 
   /** Posts `params` to `url` and puts the answer in place of the panel; false if that failed. */

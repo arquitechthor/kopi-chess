@@ -167,6 +167,44 @@ class GamePageTest {
     }
 
     @Test
+    void checkmatingTheBotIsAWinForTheAnimation() {
+        // Fool's mate, the person playing Black: 1.f3 e5 2.g4 Qh4#.
+        var game = Game.start(new GameId(UUID.randomUUID()), Color.BLACK, BotProfile.PAWN, Position.initial(),
+                        Instant.EPOCH)
+                .play("f2f3", Color.WHITE, Instant.EPOCH).play("e7e5", Color.BLACK, Instant.EPOCH)
+                .play("g2g4", Color.WHITE, Instant.EPOCH).play("d8h4", Color.BLACK, Instant.EPOCH);
+        games.insert(game);
+
+        assertThat(gamePage(game.id().toString()))
+                .contains("data-result=\"win\"", "data-end-win=\"Checkmate! You beat Pawn.\"")
+                .contains("data-end-draw=\"A draw with Pawn.\"", "data-end-loss=\"Pawn wins this time. Try again!\"");
+        assertThat(mvc.get().uri("/games/{id}?lang=es", game.id().toString())).bodyText()
+                .contains("data-end-win=\"¡Jaque mate! Le has ganado a Peón.\"");
+    }
+
+    @Test
+    void stalematingTheBotIsADraw() {
+        // White to move: Qg6 leaves the black king on h8 without a move and not in check.
+        var game = Game.start(new GameId(UUID.randomUUID()), Color.WHITE, BotProfile.PAWN,
+                        Fen.parse("7k/5K2/8/8/8/8/8/6Q1 w - - 0 1"), Instant.EPOCH)
+                .play("g1g6", Color.WHITE, Instant.EPOCH);
+        games.insert(game);
+
+        assertThat(gamePage(game.id().toString())).contains("data-result=\"draw\"");
+    }
+
+    @Test
+    void resigningIsALossAndAGameInProgressHasNoResult() {
+        var id = newGame("WHITE");
+        assertThat(gamePage(id)).doesNotContain("data-result=");
+
+        mvc.post().uri("/games/{id}/resign", id).contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .param("version", "0").exchange();
+
+        assertThat(gamePage(id)).contains("data-result=\"loss\"");
+    }
+
+    @Test
     void aFinishedGameOffersTheSameBotAgainWithTheOtherColour() {
         var id = newGame("WHITE");
         mvc.post().uri("/games/{id}/resign", id).contentType(MediaType.APPLICATION_FORM_URLENCODED)

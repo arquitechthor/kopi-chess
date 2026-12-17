@@ -61,6 +61,10 @@ import java.util.stream.Collectors;
 ///                        move back now
 /// @param canRedo         whether *Redo* plays again the move taken back
 ///                        last
+/// @param result          against a bot, once the game is over, how it went
+///                        for the person: `win`, `draw` or `loss` (board.js
+///                        shows its animation when the game ends on screen);
+///                        else `null`
 record GamePage(
         String id,
         long version,
@@ -86,7 +90,8 @@ record GamePage(
         String statusKey,
         String statusArg,
         boolean canUndo,
-        boolean canRedo) {
+        boolean canRedo,
+        String result) {
 
     /// One side's lead in material: the opponent's pieces it is ahead by,
     /// as figurines (`♞♟`: what it has taken, net), and its points ahead,
@@ -130,7 +135,22 @@ record GamePage(
                 statusKey(view),
                 statusArg(view),
                 view.canUndo(),
-                view.canRedo());
+                view.canRedo(),
+                result(view));
+    }
+
+    /// [#result]: the score of the ending, seen from the person's side. Only
+    /// against a bot: two people here, or an imported game, have no one side
+    /// to cheer for (online could have, later).
+    static String result(GameView view) {
+        if (view.mode() != GameMode.AGAINST_BOT) {
+            return null;
+        }
+        return view.outcome().flatMap(outcome -> view.humanColor().map(human -> switch (outcome.result()) {
+            case DRAW -> "draw";
+            case WHITE_WIN -> human == Color.WHITE ? "win" : "loss";
+            case BLACK_WIN -> human == Color.BLACK ? "win" : "loss";
+        })).orElse(null);
     }
 
     /// The side at the bottom of the board: the one person's colour against
