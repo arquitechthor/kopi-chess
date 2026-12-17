@@ -459,6 +459,73 @@ table.choice-record td { font-weight: 700; color: var(--text); font-size: 14px; 
 .simulation-toggle[aria-pressed="true"] { border-color: var(--cyan-strong); color: var(--cyan-strong); }
 /* While simulating: a dashed frame round the board, so it is plain that nothing counts. */
 .board.is-simulating { outline: 3px dashed var(--cyan-strong); outline-offset: 4px; }
+
+/* ── The end of a game against a bot (game-end.js) ─────────
+   Over the board, for a few seconds: confetti and a trophy for a
+   win, two kings meeting for a draw, the person's king toppling
+   for a loss. Decoration only (aria-hidden); a click takes it away. */
+.board-column { position: relative; }
+.game-end {
+  position: absolute; z-index: 5; display: grid; place-items: center; overflow: hidden; container-type: size;
+  border-radius: 4px; cursor: pointer;
+  background: radial-gradient(circle at 50% 45%, rgba(7, 10, 20, 0.35), rgba(7, 10, 20, 0.78));
+  animation: game-end-in 0.35s ease-out both;
+}
+.game-end.is-leaving { animation: game-end-out 0.4s ease-in both; }
+.game-end-card {
+  position: relative; z-index: 1; display: grid; justify-items: center; gap: 10px;
+  max-width: 82%; padding: 20px 26px; text-align: center;
+  background: rgba(16, 20, 42, 0.92); border: 1px solid var(--border-strong); border-radius: var(--radius);
+  box-shadow: var(--shadow-glow);
+  animation: game-end-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 0.1s both;
+}
+.game-end-text { margin: 0; font-size: clamp(17px, 2.4vw, 22px); font-weight: 700; }
+.game-end-figure { font-size: clamp(44px, 9vw, 72px); line-height: 1; display: flex; align-items: center; gap: 6px; }
+.game-end-win .game-end-card { border-color: transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--gradient-brand) border-box; border: 2px solid transparent; }
+.game-end-win .game-end-figure { animation: game-end-trophy 1.4s ease-in-out 0.5s 2; filter: drop-shadow(0 6px 18px rgba(250, 204, 21, 0.45)); }
+.game-end-win .game-end-text { background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.game-end-confetti { position: absolute; inset: 0; pointer-events: none; }
+.game-end-confetti span {
+  position: absolute; top: -16px; left: var(--x); width: 8px; height: 13px; background: var(--c); border-radius: 2px;
+  opacity: 0; animation: game-end-fall var(--fall) cubic-bezier(0.25, 0.5, 0.5, 1) var(--delay) forwards;
+}
+.game-end-confetti span.round { width: 9px; height: 9px; border-radius: 50%; }
+
+.game-end-draw .king { display: inline-block; }
+.game-end-draw .king-white { animation: game-end-meet-left 0.9s ease-out 0.3s both; }
+.game-end-draw .king-black { animation: game-end-meet-right 0.9s ease-out 0.3s both; }
+.game-end-draw .half { font-size: 0.5em; font-weight: 800; color: var(--cyan-strong); animation: game-end-in 0.5s ease-out 1s both; }
+
+.game-end-loss .king-falling { display: inline-block; transform-origin: 70% 95%; animation: game-end-topple 1.1s cubic-bezier(0.5, 0, 0.8, 0.6) 0.5s both; }
+.board.board-end-loss { filter: grayscale(0.85) brightness(0.8); transition: filter 0.8s ease; }
+.board { transition: filter 0.6s ease; }
+
+@keyframes game-end-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes game-end-out { to { opacity: 0; } }
+@keyframes game-end-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes game-end-trophy {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-8px) rotate(-8deg); }
+  75% { transform: translateY(-8px) rotate(8deg); }
+}
+@keyframes game-end-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), 115cqh) rotate(var(--turn)); }
+}
+@keyframes game-end-meet-left { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes game-end-meet-right { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes game-end-topple {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(-10deg); }
+  100% { transform: rotate(90deg) translateX(-6px); opacity: 0.75; }
+}
+
+/* "Reduce motion": the sentence and its symbol, still. */
+.game-end.is-still, .game-end.is-still * { animation: none !important; }
+.game-end.is-still.is-leaving { opacity: 0; transition: opacity 0.3s; }
+.game-end.is-still .king-falling { transform: rotate(90deg); }
 .simulation-line { line-height: 1.7; word-spacing: 0.15em; }
 /* The real panel hides while simulating, whatever display it has. */
 .game-live[hidden], .simulation[hidden] { display: none; }
