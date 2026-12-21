@@ -13,7 +13,7 @@
     "sync": "npm run build && cap sync android"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.2",
+    "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^8.6.2",
     "aws-amplify": "^6.22.2",
     "chessground": "^9.2.1"
